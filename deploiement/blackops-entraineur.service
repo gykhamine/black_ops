@@ -1,0 +1,17 @@
+[Unit]
+Description=Black Ops Entraîneur (continu, priorité basse)
+After=network.target postgresql.service
+
+[Service]
+Type=simple
+User=blackops
+WorkingDirectory=/opt/blackops
+Environment="DJANGO_SETTINGS_MODULE=config.settings"
+ExecStart=/opt/blackops/.venv/bin/python -m entrainement.continu
+Restart=on-failure
+Nice=19
+MemoryMax=200M
+CPUQuota=100%
+
+[Install]
+WantedBy=multi-user.target

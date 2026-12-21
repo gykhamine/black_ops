@@ -1,0 +1,23 @@
+{"id": "py:reportlab.pdfgen.canvas.Canvas.drawImage", "type": "python", "domaine": "serena", "params": ["image", "x", "y", "width", "height"], "recoit": ["chemin_image", "nombre"], "rend": null, "effets": ["ecrit"]}
+{"id": "cmd:df", "type": "commande", "domaine": "environnement", "params": ["-P"], "recoit": [], "rend": "lignes", "effets": ["lit"]}
+{"id": "gabarit:creer_pdf", "type": "gabarit", "domaine": "serena", "params": ["titre", "images", "sortie"], "recoit": ["texte", "liste_chemin_image", "chemin_fichier"], "rend": "chemin_fichier", "effets": ["ecrit"]}
+{"id": "inv:proprietaire", "type": "python", "domaine": "environnement", "params": ["chemin"], "recoit": ["chemin_fichier"], "rend": "texte", "effets": ["lit"]}
+{"id": "inv:fichiers", "type": "python", "domaine": "environnement", "params": ["paquet"], "recoit": ["texte"], "rend": "lignes", "effets": ["lit"]}
+{"id": "inv:dependances", "type": "python", "domaine": "environnement", "params": ["paquet"], "recoit": ["texte"], "rend": "lignes", "effets": ["lit"]}
+{"id": "inv:chercher", "type": "python", "domaine": "environnement", "params": ["motif"], "recoit": ["texte"], "rend": "lignes", "effets": ["lit"]}
+{"id": "projet:arborescence", "type": "python", "domaine": "serena", "params": ["racine"], "recoit": ["chemin"], "rend": "lignes", "effets": ["lit"]}
+{"id": "projet:symboles", "type": "python", "domaine": "serena", "params": ["fichier"], "recoit": ["chemin_fichier"], "rend": "lignes", "effets": ["lit"]}
+{"id": "projet:lire_bloc", "type": "python", "domaine": "serena", "params": ["fichier", "lignes"], "recoit": ["chemin_fichier", "liste_nombre"], "rend": "texte", "effets": ["lit"]}
+{"id": "projet:lire_fichier", "type": "python", "domaine": "serena", "params": ["fichier"], "recoit": ["chemin_fichier"], "rend": "texte", "effets": ["lit"]}
+{"id": "projet:references", "type": "python", "domaine": "serena", "params": ["symbole"], "recoit": ["texte"], "rend": "lignes", "effets": ["lit"]}
+{"id": "projet:imports", "type": "python", "domaine": "serena", "params": ["fichier"], "recoit": ["chemin_fichier"], "rend": "lignes", "effets": ["lit"]}
+{"id": "projet:appliquer_patch", "type": "python", "domaine": "serena", "params": ["fichier", "patch"], "recoit": ["chemin_fichier", "texte"], "rend": null, "effets": ["ecrit"]}
+{"id": "projet:annuler", "type": "python", "domaine": "serena", "params": ["modification"], "recoit": ["nombre"], "rend": null, "effets": ["ecrit"]}
+{"id": "dataset:structure", "type": "python", "domaine": "agentgy", "params": ["dataset"], "recoit": ["texte"], "rend": "json", "effets": ["lit"]}
+{"id": "refus", "type": "python", "domaine": "environnement", "params": ["motif"], "recoit": ["texte"], "rend": null, "effets": []}
+{"id": "serena:Extension.charger", "type": "python", "domaine": "serena", "source": "introspection/serena", "params": ["chemin"], "recoit": ["chemin_fichier"], "rend": null, "effets": ["ecrit"]}
+{"id": "sci:verifier_unites", "type": "python", "domaine": "sciences", "params": ["grandeur"], "recoit": ["texte"], "rend": "json", "effets": ["lit"]}
+{"id": "sci:cas_limite", "type": "python", "domaine": "sciences", "params": ["entree"], "recoit": ["json"], "rend": "json", "effets": ["lit"]}
+{"id": "sci:raffiner_pas", "type": "python", "domaine": "sciences", "params": ["pas"], "recoit": ["nombre"], "rend": "json", "effets": ["lit"]}
+{"id": "sci:bissecter", "type": "python", "domaine": "sciences", "params": ["etapes"], "recoit": ["json"], "rend": "json", "effets": ["lit"]}
+{"id": "sci:balayage", "type": "python", "domaine": "sciences", "params": ["plage"], "recoit": ["json"], "rend": "json", "effets": ["lit"]}

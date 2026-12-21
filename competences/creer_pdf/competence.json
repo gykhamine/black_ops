@@ -1,0 +1,18 @@
+{
+  "slug": "creer_pdf",
+  "nom": "Créer un PDF",
+  "domaine": "serena",
+  "type_sortie": "fonction",
+  "description": "Assemble des images et un titre en PDF.",
+  "active": true,
+  "modules_permis": [
+    "os",
+    "tempfile",
+    "pathlib",
+    "PIL",
+    "reportlab"
+  ],
+  "actions": [
+    "gabarit:creer_pdf"
+  ]
+}

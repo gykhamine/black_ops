@@ -1,0 +1,12 @@
+{
+  "serena.creer_pdf": {
+    "client": "serena",
+    "canal": "bloc_modifier",
+    "competence": "creer_pdf"
+  },
+  "agent.creer_pdf": {
+    "client": "agentgy",
+    "canal": "document",
+    "competence": "creer_pdf"
+  }
+}

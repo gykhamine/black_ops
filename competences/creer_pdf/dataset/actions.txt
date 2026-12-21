@@ -1,0 +1,3 @@
+py:reportlab.pdfgen.canvas.Canvas.drawImage
+gabarit:creer_pdf
+refus

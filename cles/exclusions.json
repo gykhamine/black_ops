@@ -1,0 +1,10 @@
+{
+  "serena": [
+    "py:os.remove",
+    "cmd:rm"
+  ],
+  "agentgy": [
+    "cmd:rm",
+    "projet:appliquer_patch"
+  ]
+}
