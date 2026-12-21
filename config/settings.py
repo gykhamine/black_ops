@@ -22,14 +22,11 @@ MIDDLEWARE = [
 ROOT_URLCONF = "config.urls"
 WSGI_APPLICATION = "config.wsgi.application"
 
+# --- SQLite pour le développement ---
 DATABASES = {
     "default": {
-        "ENGINE": "django.db.backends.postgresql",
-        "NAME": os.environ.get("BLACKOPS_DB_NAME", "blackops"),
-        "USER": os.environ.get("BLACKOPS_DB_USER", "blackops"),
-        "PASSWORD": os.environ.get("BLACKOPS_DB_PASSWORD", ""),
-        "HOST": os.environ.get("BLACKOPS_DB_HOST", "127.0.0.1"),
-        "PORT": os.environ.get("BLACKOPS_DB_PORT", "5432"),
+        "ENGINE": "django.db.backends.sqlite3",
+        "NAME": BASE_DIR / "db.sqlite3",
     }
 }
 

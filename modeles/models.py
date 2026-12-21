@@ -182,7 +182,8 @@ class Attente(models.Model):
 
 
 class Ecart(models.Model):
-    attente = models.ForeignKey(Attente, on_delete=models.CASCADE)
+    # CORRECTION : related_name ajouté pour éviter le conflit avec le champ 'ecart' de Attente
+    attente = models.ForeignKey(Attente, on_delete=models.CASCADE, related_name="ecarts")
     hypothese = models.CharField(max_length=128)
     experience = models.CharField(max_length=128)
     cause = models.TextField(blank=True)
