@@ -39,6 +39,7 @@ def masquer(demande: str) -> tuple[str, dict[str, str]]:
 
 def demasquer(texte: str, table: dict[str, str]) -> str:
     """Remet les vraies valeurs comme littéraux Python échappés (repr)."""
-    for cle, valeur in table.items():
-        texte = texte.replace(cle, repr(valeur))
-    return texte
+    if not table:
+        return texte
+    cles = "|".join(map(re.escape, sorted(table, key=len, reverse=True)))
+    return re.sub(cles, lambda m: repr(table[m.group(0)]), texte)

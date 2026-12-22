@@ -1,0 +1,3 @@
+{"titre": "Rapport", "images": [{"nom": "a.png", "valide": true}], "attendu": "pdf"}
+{"titre": "Photos", "images": [{"nom": "a.png", "valide": true}, {"nom": "b.jpg", "valide": true}], "attendu": "pdf"}
+{"titre": "L'été \"2026\"", "images": [{"nom": "mon image.png", "valide": true}], "attendu": "pdf"}

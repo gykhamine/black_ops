@@ -1,0 +1,5 @@
+{"ex": "efb19f55", "famille": "creer_pdf", "source": "gabarit:creer_pdf", "origine": "execution", "env": "5d4e", "verifie": true, "entree": "creer_pdf()", "raison": "parametres_invalides"}
+{"ex": "87e98c12", "famille": "creer_pdf", "source": "gabarit:creer_pdf", "origine": "execution", "env": "5d4e", "verifie": true, "entree": "creer_pdf(1, [], 'a.pdf')", "raison": "parametres_invalides"}
+{"ex": "769b7e86", "famille": "creer_pdf", "source": "gabarit:creer_pdf", "origine": "execution", "env": "5d4e", "verifie": true, "entree": "creer_pdf('T', 'a.png', 'a.pdf')", "raison": "parametres_invalides"}
+{"ex": "523bb839", "famille": "creer_pdf", "source": "gabarit:creer_pdf", "origine": "execution", "env": "5d4e", "verifie": true, "entree": "creer_pdf('T', [], 'a.pdf', 'x')", "raison": "parametres_invalides"}
+{"ex": "ed6dd80e", "famille": "creer_pdf", "source": "gabarit:creer_pdf", "origine": "execution", "env": "5d4e", "verifie": true, "entree": "supprimer('a.png')", "raison": "demande_non_reconnue"}

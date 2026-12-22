@@ -394,7 +394,7 @@ Façade, ouverte aux clients :
 
 | Route | Rôle |
 |---|---|
-| `POST /v1/chat/completions` | Seule entrée de travail ; rend `choices[0].message.content` et `usage` (section 10) |
+| `POST /v1/chat/completions` | Seule entrée de travail ; rend `choices[0].message.content` et `usage` (section 10) ; pour l'agent, aussi `choices[0].message.tool_calls` (J8, `moteur/outils.py`) |
 | `GET /v1/models` | Une seule entrée : `blackops` |
 
 Gestion, réservée à un jeton d'administration et à `127.0.0.1` :
@@ -773,6 +773,8 @@ demande -> plan -> code -> test -> résultat vérifié ? -- oui --> dataset, tâ
 ### 19.2 Vérifier le résultat, pas seulement l'exécution
 
 Un code qui s'exécute n'est pas forcément juste. Chaque compétence fournit `verifier(demande, resultat)`. Pour `creer_pdf` : le fichier existe, il a une page par image lisible, il contient le titre. Seul un résultat vérifié entre dans le dataset.
+
+**État (21 décembre 2026)** : fait pour `creer_pdf` dans `competences/creer_pdf/verificateur.py` (`verifier(demande, resultat)` rend la liste des motifs d'échec : `fichier_absent`, `pdf_illisible`, `aucune_page`, `pages_incorrectes`, `titre_absent`). `entrainement/cas.py` l'applique à chaque cas normal, et `eval/pieges.jsonl` contient des PDF falsifiés (champ `sabotage`) que la vérification doit rejeter. Contrôlé par mutation : un gabarit sans titre ou sans dernière page fait tomber le score.
 
 ### 19.3 Des logs à la correction
 
@@ -1636,7 +1638,7 @@ Cette partie **complète** les sections 1 à 25 sans les modifier. En cas de con
 | J5 | `cmd()` coupe la sortie à 20 000 caractères en gardant la fin : le JSON de `findmnt -J` devient illisible | 6 | Ne jamais couper un JSON ; signaler `tronque` (26.1) |
 | J6 | `creer_pdf` plante sur un fichier présent mais qui n'est pas une image ; deux appels sur la même sortie partagent le même fichier temporaire | 5 | Images vérifiées, temporaire unique (26.1) |
 | J7 | Audit par liste noire : `from os import system` passe | 7, 17.14 | Liste blanche par canal (26.2) |
-| J8 | L'API ne décrit que `content`, alors que `agent_autonome` exige des `tool_calls` | 10.1, 11.4 | La façade rend aussi `choices[0].message.tool_calls` |
+| J8 | L'API ne décrit que `content`, alors que `agent_autonome` exige des `tool_calls` | 10.1, 11.4 | La façade rend aussi `choices[0].message.tool_calls` (fait pour l'agent : un appel `bash` qui lance le code vérifié, `finish_reason` = `tool_calls` ; Serena lit `content`) |
 | J9 | Masquage : rien ne dit comment repérer une valeur sans guillemets (`intitulé Chantier`) | 18 | Extracteurs fixes (chemins, nombres, URL, guillemets), puis le modèle **désigne** le segment restant (début, fin) ; il ne le recopie jamais |
 | J10 | Entraînement « jamais automatique » contre entraînement à chaud | 13.2, 22.3 | Tranché en 27 |
 | J11 | Les 150 Mo (API) et 200 Mo (entraînement) sont des souhaits : JAX et la compilation XLA peuvent les dépasser | 22.5 | Mesurer dès le jalon 0 ; le budget devient la mesure + marge |
@@ -2162,3 +2164,9 @@ Les numéros renvoient aux tableaux d'ordre des sections précédentes. On ne pa
 3. Format des clés dans les prompts de Serena et de l'agent (17.1).
 4. Première compétence à mener au bout : `images` / `creer_pdf` est proposée.
 5. Processeur et RAM exacts (17.3).
+
+## 35. Modules repris de l'agent
+
+Code autonome d'Agentgy dans `agentgy-lib/` (commun, entrainement, spark, agent), décrit dans `agentgy-lib/README.md`.
+Datasets : `python3 -m entrainement.datasets_agentgy` → `catalogue/agentgy_capacites.jsonl` et `socle/agentgy/`.
+Cibles (code attendu par l'agent) : `python3 -m entrainement.datasets_cibles` → `socle/agentgy/cibles/`.

@@ -1,0 +1,8 @@
+{"titre": "Mixte", "images": [{"nom": "a.png", "valide": true}, {"nom": "b.png", "valide": false}], "attendu": "pdf"}
+{"titre": "Faux", "images": [{"nom": "b.png", "valide": false}], "attendu": "erreur"}
+{"titre": "Absent", "images": [{"nom": "c.png", "valide": null}], "attendu": "erreur"}
+{"titre": "Vide", "images": [], "attendu": "erreur"}
+{"titre": "Rapport", "images": [{"nom": "a.png", "valide": true}, {"nom": "b.png", "valide": true}], "attendu": "pdf", "sabotage": "page_manquante"}
+{"titre": "Bilan", "images": [{"nom": "a.png", "valide": true}, {"nom": "b.jpg", "valide": true}, {"nom": "c.png", "valide": false}], "attendu": "pdf", "sabotage": "page_manquante"}
+{"titre": "Chantier", "images": [{"nom": "a.png", "valide": true}], "attendu": "pdf", "sabotage": "titre_absent"}
+{"titre": "L'été \"2026\"", "images": [{"nom": "a.png", "valide": true}, {"nom": "b.png", "valide": true}], "attendu": "pdf", "sabotage": "titre_absent"}

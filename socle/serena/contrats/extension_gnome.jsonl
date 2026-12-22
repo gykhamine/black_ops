@@ -1,0 +1,1 @@
+{"ex": "4240f864808f", "source": "extension_gnome", "verifie": true, "manifeste": {"uuid": "essai@gscode.local", "name": "Essai", "description": "Essai", "version-name": "1.0", "shell-version": ["48"]}, "fichiers": ["extension.js", "metadata.json", "prefs.js", "stylesheet.css"], "definitions": {}, "origine": "genere_par_le_createur_de_serena"}

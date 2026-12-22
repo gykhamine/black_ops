@@ -1,0 +1,1 @@
+{"ex": "205d4bd695c6", "source": "extension_gnome/stylesheet.css", "verifie": true, "role": "Tu es un expert CSS moderne.", "contexte": {"projet": "extension_gnome", "fichier": "stylesheet.css", "langage": "css", "position": 0, "blocs_avant": []}, "demande": "Écrire le bloc comment Comment", "origine_demande": "nom", "cible": "/* Extension styles (loaded by GNOME Shell) */\n"}

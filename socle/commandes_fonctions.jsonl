@@ -1,0 +1,8 @@
+{"ex": "c9cc819d", "famille": "commandes", "source": "cmd:df", "origine": "execution", "env": "5d4e", "verifie": true, "tache": "envelopper", "entree": "df", "sortie": {"id": "cmd:df", "args": {}}}
+{"ex": "91f5183e", "famille": "commandes", "source": "cmd:ls", "origine": "execution", "env": "5d4e", "verifie": true, "tache": "envelopper", "entree": "ls", "sortie": {"id": "cmd:ls", "args": {}}}
+{"ex": "2815c067", "famille": "commandes", "source": "cmd:du", "origine": "execution", "env": "5d4e", "verifie": true, "tache": "envelopper", "entree": "du", "sortie": {"id": "cmd:du", "args": {}}}
+{"ex": "147ba9fe", "famille": "commandes", "source": "cmd:wc", "origine": "execution", "env": "5d4e", "verifie": true, "tache": "envelopper", "entree": "wc", "sortie": {"id": "cmd:wc", "args": {}}}
+{"ex": "73f0574d", "famille": "commandes", "source": "cmd:head", "origine": "execution", "env": "5d4e", "verifie": true, "tache": "envelopper", "entree": "head", "sortie": {"id": "cmd:head", "args": {}}}
+{"ex": "ca250ceb", "famille": "commandes", "source": "cmd:sort", "origine": "execution", "env": "5d4e", "verifie": true, "tache": "envelopper", "entree": "sort", "sortie": {"id": "cmd:sort", "args": {}}}
+{"ex": "e2c95603", "famille": "commandes", "source": "cmd:uname", "origine": "execution", "env": "5d4e", "verifie": true, "tache": "envelopper", "entree": "uname", "sortie": {"id": "cmd:uname", "args": {}}}
+{"ex": "cf4a29ae", "famille": "commandes", "source": "cmd:free", "origine": "execution", "env": "5d4e", "verifie": true, "tache": "envelopper", "entree": "free", "sortie": {"id": "cmd:free", "args": {}}}
