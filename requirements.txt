@@ -6,3 +6,6 @@ numpy
 pillow
 reportlab
 pypdf
+pandas
+scikit-learn
+# facultatifs : jax flax optax (réseaux), openpyxl (export Excel)

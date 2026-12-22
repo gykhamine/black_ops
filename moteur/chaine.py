@@ -1,4 +1,4 @@
-"""Chaîne complète sans modèle (section 8 : entrée Python d'abord)."""
+"""Chaîne complète (section 8) ; la langue naturelle passe par moteur/systeme.py."""
 from __future__ import annotations
 
 import ast
@@ -55,6 +55,15 @@ def lire_arguments(demande: str) -> dict:
     return args
 
 
+def _naturel(demande: str, client: str) -> str:
+    """Langue naturelle : seulement si un modèle de demande a été activé."""
+    from .systeme import Refus as RefusSysteme, traiter_naturel
+    try:
+        return traiter_naturel(demande, client)
+    except RefusSysteme as e:
+        raise Refus(str(e)) from None
+
+
 def traiter(demande: str, cle: str = "serena.creer_pdf") -> str:
     """Retourne le code Python vérifié (il n'est pas exécuté ici)."""
     try:
@@ -65,7 +74,12 @@ def traiter(demande: str, cle: str = "serena.creer_pdf") -> str:
     fiche = json.loads((RACINE / "competences" / competence / "competence.json").read_text(encoding="utf-8"))
     exclusions = json.loads((RACINE / "cles" / "exclusions.json").read_text(encoding="utf-8"))
 
-    args = lire_arguments(demande)
+    try:
+        args = lire_arguments(demande)
+    except Refus as e:
+        if str(e) != "modele_indisponible":
+            raise
+        return _naturel(demande, route["client"])
     plan = {"args": args, "actions": [{"id": a} for a in fiche["actions"]]}
     plan = filtrer(plan, set(exclusions.get(route["client"], [])))
     if len(plan["actions"]) != len(fiche["actions"]):
