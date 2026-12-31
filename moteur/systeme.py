@@ -7,12 +7,14 @@ import json
 import re
 import unicodedata
 import zlib
+from pathlib import Path
 
 import numpy as np
 
 from collecte import base, scenarios
 from securite.audit_code import auditer_blanc
 
+from .prevision import echec_prevu
 from .verificateur import verifier_syntaxe
 
 SEUIL = 0.7  # probabilité minimale pour répondre
@@ -58,16 +60,76 @@ def choisir_action(demande: str) -> tuple[str, float]:
     return classes[int(clf.classes_[i])], float(p[i])
 
 
-def ecrire_code(action_id: str, valeurs: list[str]) -> str:
-    """Les valeurs remplissent les paramètres requis, dans l'ordre."""
+# Valeurs de test, sans usage pour une demande réelle : ces actions ne sont pas servies.
+NON_SERVIES = {"py:pathlib.Path.write_text", "py:tempfile.TemporaryFile", "py:tempfile.mkstemp",
+               "py:zipfile.ZipFile", "py:tarfile.open"}
+_LECTURES = ("which", "disk_usage", "listdir", "stat", "is_zipfile", "is_tarfile", "Path.stat",
+             "Path.read_text", "mkdtemp")
+_SEPARATEUR = re.compile(r"\s*;\s*|,?\s+(?:et\s+)?(?:puis|ensuite|après ça|apres ca)\b(?!-)\s*", re.I)
+_VERS = re.compile(r"(?:^|\s)(?:vers|dans|en|sous|sur|à)(?:\s+(?:le|la|l'|un|une)?\s*"
+                   r"(?:fichier|dossier|répertoire|archive)?)?\s*$", re.I)
+ETAPES_MAX = 5
+
+
+def servibles() -> set[str]:
+    return {f"py:{m}.{n}" for m, actions in scenarios.ACTIONS.items() for n in actions} - NON_SERVIES
+
+
+def etapes(demande: str) -> list[str]:
+    """Découpe sur « puis », « ensuite » et « ; », jamais à l'intérieur d'une valeur."""
+    valeurs = [m.span() for m in _VALEUR.finditer(demande)]
+    morceaux, debut = [], 0
+    for m in _SEPARATEUR.finditer(demande):
+        if not any(a < m.end() and m.start() < b for a, b in valeurs):
+            morceaux.append(demande[debut:m.start()])
+            debut = m.end()
+    morceaux.append(demande[debut:])
+    return [x.strip() for x in morceaux if x.strip(" .?!")]
+
+
+def ordonner(demande: str, valeurs: list[str]) -> list[str]:
+    """(source, destination), même si la phrase dit « vers B, copie A »."""
+    if len(valeurs) != 2:
+        return valeurs
+    avant = [demande[:m.start()] for m in _VALEUR.finditer(demande)]
+    entre = avant[1][len(avant[0]):]
+    if _VERS.search(avant[0]) and not _VERS.search(entre):
+        return valeurs[::-1]
+    return valeurs
+
+
+def parametres(action_id: str, valeurs: list[str]) -> dict:
+    """nom -> valeur. Les valeurs arrivent dans l'ordre (source, destination)."""
+    if action_id not in servibles():
+        raise Refus("action_non_servie")
     module, _, nom = action_id[3:].partition(".")
-    fonction = getattr(importlib.import_module(module), nom)
-    requis = [p for p in scenarios.ACTIONS[module][nom]["params"]
-              if p in inspect.signature(fonction).parameters]
+    fonction = importlib.import_module(module)
+    for partie in nom.split("."):
+        fonction = getattr(fonction, partie)
+    spec = scenarios.ACTIONS[module][nom]
+    signature = inspect.signature(fonction).parameters
+    # make_archive est la seule action dont une valeur imposée vaut pour une demande réelle.
+    fixes = spec["fixes"] if nom == "make_archive" else {}
+    requis = [p for p in spec["params"] if p in signature and p not in fixes]
     if len(valeurs) != len(requis):
         raise Refus("parametres_invalides")
-    appel = f"{module}.{nom}({', '.join(map(repr, valeurs))})"
-    if nom in ("which", "disk_usage", "listdir"):  # lecture : montrer le résultat
+    # La destination est dite en dernier, même si la signature la place en premier.
+    dits = sorted(requis, key=lambda p: spec["params"][p] == "nouveau")
+    donnes = dict(zip(dits, valeurs))
+    if nom == "make_archive":
+        donnes["base_name"] = donnes["base_name"].removesuffix(".zip")
+    return {p: donnes.get(p, fixes.get(p)) for p in spec["params"] if p in donnes or p in fixes}
+
+
+def ecrire_code(action_id: str, valeurs: list[str]) -> str:
+    args = parametres(action_id, valeurs)
+    module, _, nom = action_id[3:].partition(".")
+    reste = list(args.values())
+    cible = f"{module}.{nom}"
+    if nom.startswith("Path."):
+        cible = f"pathlib.Path({reste.pop(0)!r}).{nom[5:]}"
+    appel = f"{cible}({', '.join(map(repr, reste))})"
+    if nom in _LECTURES:  # lecture : montrer le résultat
         appel = f"print({appel})"
     code = f"import {module}\n{appel}\n"
     if verifier_syntaxe(code) or auditer_blanc(code, {module}):
@@ -75,11 +137,29 @@ def ecrire_code(action_id: str, valeurs: list[str]) -> str:
     return code
 
 
-def traiter_naturel(demande: str, client: str = "serena") -> str:
+def _etape(demande: str, client: str, premiere: bool) -> str:
     action_id, probabilite = choisir_action(demande)
     if action_id == "hors_liste" or probabilite < SEUIL:
         raise Refus("demande_non_reconnue")
     # agentgy exécute la réponse : pas de suppression ni de déplacement sur une phrase.
     if client != "serena" and "supprime" in scenarios.effets(action_id):
         raise Refus("action_interdite")
-    return ecrire_code(action_id, extraire(demande)[1])
+    fichier = Path(__file__).resolve().parents[1] / "cles" / "exclusions.json"
+    if action_id in json.loads(fichier.read_text(encoding="utf-8")).get(client, []):
+        raise Refus("action_interdite")
+    valeurs = ordonner(demande, extraire(demande)[1])
+    code = ecrire_code(action_id, valeurs)
+    # Seule la première étape voit l'état réel du disque ; l'agent, lui, a son propre bac.
+    if premiere and client == "serena":
+        echec = echec_prevu(action_id, parametres(action_id, valeurs))
+        if echec:
+            raise Refus(f"echec_prevu_{echec}")
+    return code
+
+
+def traiter_naturel(demande: str, client: str = "serena") -> str:
+    """Une ou plusieurs étapes. Une seule étape refusée et rien n'est rendu."""
+    morceaux = etapes(demande)
+    if not 0 < len(morceaux) <= ETAPES_MAX:
+        raise Refus("demande_non_reconnue")
+    return "".join(_etape(m, client, i == 0) for i, m in enumerate(morceaux))

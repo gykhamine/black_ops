@@ -142,3 +142,35 @@ Les exercices passent par le gestionnaire `--user` de root (`user@0`), dans `/va
 - En root, tout passe par la session de l'utilisateur connecté.
 - Exercices d'écriture en mémoire : le bureau n'est pas modifié. La recherche est un TF-IDF.
 - Testé avec Gio seul, sans GTK ni GNOME Shell : à vérifier sur la machine.
+
+## Ce que Serena et l'agent attendent (api/canaux.py, 29 décembre 2026)
+
+| Appel | Réponse de Black Ops |
+|---|---|
+| Recherche de modules / commandes | `Py:` / `Cmd:` depuis le socle (mots en commun, sans traduction) |
+| Agent autonome (`tools`) | appel `bash`, puis clôture quand le résultat revient |
+| Commande shell | bloc `bash`, si le modèle de demande est activé |
+| `creer_pdf(...)` | bloc `python`, comme avant |
+| Modification de bloc ou de fichier, génération, projet, explication, traduction | refusé (422) : aucun modèle |
+| Scripts de l'agent (formule, graphique, ontologie, modèle IA, document, analyse, tâche), JSON | refusé (422) : aucun modèle |
+
+Les refus sont notés dans `donnees/non_servies.jsonl` (privé) : c'est la liste de ce qu'il reste à apprendre.
+
+**Jetons** : `BLACKOPS_JETON_SERENA` / `BLACKOPS_JETON_AGENTGY`, ou `cles/jetons.json`
+(`{"serena": "…", "agentgy": "…"}`). Mettre la même valeur dans la « clé API » de Serena et de l'agent,
+sinon tout est refusé (401),
+sauf les appels sans en-tête depuis 127.0.0.1 (moteur local ; `BLACKOPS_LOCAL_SANS_JETON=0` pour l'interdire).
+Demandes d'administration courantes : règles en lecture seule, `moteur/admin_lecture.py`. Test : `python3 -m unittest -v tests.test_canaux`. Les vues Django n'ont pas été exécutées.
+
+## Les trois branchements (31 décembre 2026)
+
+    python3 -m unittest -v tests.test_boucle
+    python3 -m entrainement.apprendre_demandes lister | etiqueter ID ACTION | entrainer [--activer] | retour
+
+- **Prévision :** consultée pour serena, première étape, chemins absolus seulement. Refus si le modèle actif
+  et les règles annoncent le même échec. Sans `issue_actif.gy`, rien ne change.
+- **Demandes refusées :** elles entrent dans une file ; l'étiquette reste manuelle. Une phrase sur trois sert au test.
+  Une action nouvelle demande 3 phrases apprises et 2 de test.
+- **Actions et étapes :** toutes les actions de la liste blanche sauf 5 ; « puis », « ensuite », « ; » (5 étapes au plus).
+- **Limites :** `~` n'est pas développé dans le code rendu. Les étapes ne se transmettent pas de résultat.
+- **Modèle de demande :** toujours à 68 %, donc non activé.

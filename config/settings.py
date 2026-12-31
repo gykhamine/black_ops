@@ -7,6 +7,7 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 SECRET_KEY = os.environ.get("BLACKOPS_SECRET_KEY", "dev-a-changer")
 DEBUG = os.environ.get("BLACKOPS_DEBUG", "0") == "1"
 ALLOWED_HOSTS = ["127.0.0.1", "localhost"]
+DATA_UPLOAD_MAX_MEMORY_SIZE = None   # Serena envoie des fichiers entiers ; l'API est locale
 
 INSTALLED_APPS = [
     "django.contrib.contenttypes",

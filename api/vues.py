@@ -9,8 +9,8 @@ import hmac
 import json
 import os
 
-from moteur.chaine import Refus, traiter
-from moteur.outils import appel_bash
+from api.canaux import noter_non_servie, repondre
+from moteur.chaine import Refus
 from django.http import JsonResponse
 from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_http_methods
@@ -24,6 +24,34 @@ def _jeton_egal(recu, attendu):
     return bool(attendu) and hmac.compare_digest(recu.encode(), attendu.encode())
 
 
+def _jeton_attendu(client):
+    """Variable d'environnement, sinon cles/jetons.json : {"serena": "…", "agentgy": "…"}."""
+    jeton = os.environ.get(f"BLACKOPS_JETON_{client.upper()}", "")
+    if jeton:
+        return jeton
+    try:
+        with open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "cles", "jetons.json"), encoding="utf-8") as f:
+            return str(json.load(f).get(client, ""))
+    except (OSError, ValueError, AttributeError):
+        return ""
+
+
+def _client_local(request, corps):
+    """Serena et l'agent en « moteur local » n'envoient aucun jeton : acceptés depuis la machine seule.
+
+    BLACKOPS_LOCAL_SANS_JETON=0 désactive. Sans jeton, on prend le client le plus restreint
+    (agentgy : aucune suppression), sauf s'il y a des outils (seule Serena en envoie).
+    """
+    if os.environ.get("BLACKOPS_LOCAL_SANS_JETON", "1") == "0" or "Authorization" in request.headers:
+        return None
+    # Un navigateur (page web tierce) envoie Origin : refusé. Un proxy ferait passer un distant pour local.
+    if "Origin" in request.headers or "X-Forwarded-For" in request.headers:
+        return None
+    if request.META.get("REMOTE_ADDR") not in ("127.0.0.1", "::1"):
+        return None
+    return "serena" if corps.get("tools") else "agentgy"
+
+
 def _authentifier(request):
     """Retourne le client à partir du jeton (section 11.1, 14)."""
     jeton = request.headers.get("Authorization", "").removeprefix("Bearer ").strip()
@@ -31,7 +59,7 @@ def _authentifier(request):
         return None
     # Jetons lus dans l'environnement, en attendant la table Client (étape 10)
     for client in ("serena", "agentgy"):
-        if _jeton_egal(jeton, os.environ.get(f"BLACKOPS_JETON_{client.upper()}", "")):
+        if _jeton_egal(jeton, _jeton_attendu(client)):
             return client
     return None
 
@@ -40,36 +68,30 @@ def _authentifier(request):
 @require_http_methods(["POST"])
 def chat_completions(request):
     """Seule entrée de travail (section 10, 11.4)."""
-    client = _authentifier(request)
-    if client is None:
-        return _json({"erreur": "jeton_invalide"}, 401)
     try:
         corps = json.loads(request.body or b"{}")
-    except json.JSONDecodeError:
+    except (json.JSONDecodeError, UnicodeDecodeError):
+        corps = None
+    client = _authentifier(request) or _client_local(request, corps if isinstance(corps, dict) else {})
+    if client is None:
+        return _json({"erreur": "jeton_invalide"}, 401)
+    if corps is None:
         return _json({"erreur": "json_invalide"}, 400)
 
-    # Entrée Python uniquement ; la langue naturelle attend le micro-modèle.
-    try:
-        demande = corps["messages"][-1]["content"]
-        if not isinstance(demande, str):
-            raise TypeError
-    except (KeyError, IndexError, TypeError):
+    if not isinstance(corps, dict):
         return _json({"erreur": "messages_invalides"}, 400)
-    cle = {"serena": "serena.creer_pdf", "agentgy": "agent.creer_pdf"}[client]
     try:
-        code = traiter(demande, cle)
+        message = repondre(corps, client)
     except Refus as e:
-        return _json({"erreur": str(e)}, 422)
-    message = {"role": "assistant", "content": f"```python\n{code}```"}
-    fin = "stop"
-    if client == "agentgy":  # J8 : l'agent lit `tool_calls`, Serena lit `content`
-        message["tool_calls"] = [appel_bash(code)]
-        fin = "tool_calls"
+        motif = str(e)
+        noter_non_servie(corps, client, motif)
+        statut = 400 if motif == "messages_invalides" else 422
+        return _json({"erreur": motif, "error": {"message": f"Black Ops : {motif}", "type": "black_ops", "code": motif}}, statut)
     return _json({
         "id": "chatcmpl-000",
         "object": "chat.completion",
         "model": "blackops",
-        "choices": [{"index": 0, "message": message, "finish_reason": fin}],
+        "choices": [{"index": 0, "message": message, "finish_reason": "tool_calls" if message.get("tool_calls") else "stop"}],
         "usage": {"prompt_tokens": 0, "completion_tokens": 0, "total_tokens": 0},
     })
 

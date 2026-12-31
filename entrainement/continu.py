@@ -100,6 +100,13 @@ def apprendre_gnome() -> None:
         db.close()
 
 
+def apprendre_phrases(activer: bool = False) -> None:
+    from . import apprendre_demandes, modele_demande
+    print(f"{len(apprendre_demandes.a_etiqueter())} demande(s) refusée(s) à étiqueter")
+    if modele_demande.exemples():
+        print(modele_demande.construire(activer))
+
+
 def demarrer_continu(intervalle: int = 3600, activer: bool = False, exercices: bool = True) -> None:
     """Un cycle à la fois ; interruptible entre deux cycles."""
     while True:
@@ -109,6 +116,7 @@ def demarrer_continu(intervalle: int = 3600, activer: bool = False, exercices: b
         apprendre_var(activer)
         apprendre_noyau()
         apprendre_gnome()
+        apprendre_phrases(activer)
         r = un_cycle(activer=activer)
         print(juger.texte(r) if r else "rien de nouveau")
         if exercices:
