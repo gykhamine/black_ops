@@ -2,7 +2,7 @@
 
 Sans Django : testable seul. Le canal est reconnu à la FORME attendue (outils fournis, format « Py: » / « Cmd: »,
 commande shell, fonction à définir), pas au texte libre des rôles, que l'utilisateur peut modifier.
-Rien n'est inventé : ce qu'aucun modèle ni catalogue ne sait produire est refusé, et noté pour l'entraînement.
+Rien n'est inventé : le code vient du catalogue ; ce qui est refusé est noté pour l'entraînement.
 """
 from __future__ import annotations
 
@@ -14,16 +14,17 @@ from pathlib import Path
 
 from moteur.admin_lecture import commande_lecture
 from moteur.chaine import Refus, traiter
-from moteur.cibles_agent import trouver
+from moteur.cibles_agent import CANAUX, signaler, trouver
+from moteur.json_agent import repondre_json
 from moteur.outils import appel_bash
-from moteur.resultats import noter
+from moteur.reflexion import PREFIXE, conclure, observer
+from moteur.resultats import issue, noter
 from moteur.verif_catalogue import commande_absente
 
 RACINE = Path(__file__).resolve().parent.parent
 
-# Fonction que le script rendu à l'agent doit définir (engine/inference.py d'agentgy).
-ENTREES = ("formule(cible)", "dessiner(dataframe, colonnes)", "etendre(graphe)", "entrainer(X, y",
-           "executer(enregistrement)", "executer(dataframe)", "executer(contexte=None)")
+# Fonction que le script rendu à l'agent doit définir (engine/inference.py et statistiques d'agentgy).
+ENTREES = tuple(CANAUX)
 
 MOTS_VIDES = set("""le la les un une des de du d l et ou a au aux en dans sur pour par avec sans ce cette ces mon ma mes
 je tu il nous vous qui que quoi dont comment module modules commande commandes liste python linux faire veux
@@ -108,9 +109,20 @@ def reconnaitre(corps: dict) -> str:
     return "autre"
 
 
-def _appel_systeme(demande: str, cle: str) -> str:
-    """Code Python du modèle de demande ou de la compétence, déjà vérifié."""
-    return traiter(demande, cle)
+def _appel_systeme(demande: str, cle: str, client: str) -> str:
+    """Code Python du modèle de demande ou de la compétence, déjà vérifié.
+
+    Avec BLACKOPS_CHANTIER=1 : plan, routeur, experts et essai dans le bac (orchestrateur/chef.py).
+    """
+    if os.environ.get("BLACKOPS_CHANTIER") != "1":
+        return traiter(demande, cle)
+    from orchestrateur.chef import resoudre
+    resultat = resoudre(demande, client)
+    if not resultat.ok:
+        raise Refus(resultat.motif.split(" : ")[0])
+    if resultat.langage != "python":
+        raise Refus("demande_non_reconnue")
+    return resultat.code
 
 
 def repondre(corps: dict, client: str) -> dict:
@@ -124,8 +136,7 @@ def repondre(corps: dict, client: str) -> dict:
 
     if canal == "outil_rendu":
         # Serena boucle tant qu'il y a des appels d'outil : le résultat rendu CLÔT le tour.
-        noter(messages, client, demande_citee)
-        return {"role": "assistant", "content": dernier}
+        return _apres_outil(messages, client, dernier)
     if canal == "modules":
         return {"role": "assistant", "content": chercher("module", demande_citee(dernier))}
     if canal == "commandes":
@@ -133,7 +144,13 @@ def repondre(corps: dict, client: str) -> dict:
 
     if canal == "script_agent":
         entree = next(e for e in ENTREES if e in dernier)
-        return {"role": "assistant", "content": f"```python\n{trouver(demande_citee(dernier), entree)}```"}
+        demande = demande_citee(dernier)
+        if echec := _CORRECTION.search(dernier):
+            signaler(client, demande, entree, "echec", echec.group(1))
+        return {"role": "assistant", "content": f"```python\n{trouver(demande, entree, client)}```"}
+
+    if canal == "json":
+        return {"role": "assistant", "content": repondre_json(dernier, demande_citee(dernier))}
 
     commande = commande_lecture(demande_citee(dernier)) if canal in ("terminal", "agent", "autre") else None
     if commande and commande_absente(commande):
@@ -147,7 +164,7 @@ def repondre(corps: dict, client: str) -> dict:
             "id": f"bo{len(messages)}", "type": "function",
             "function": {"name": "bash", "arguments": json.dumps({"command": commande})}}]}
 
-    code = _appel_systeme(demande_citee(dernier), cle) if canal in ("terminal", "agent", "autre") else None
+    code = _appel_systeme(demande_citee(dernier), cle, client) if canal in ("terminal", "agent", "autre") else None
     if canal == "agent":
         if "bash" not in {(t.get("function") or {}).get("name") for t in corps["tools"]}:
             raise Refus("outil_indisponible")
@@ -157,7 +174,26 @@ def repondre(corps: dict, client: str) -> dict:
         return {"role": "assistant", "content": f"```bash\n{commande}\n```"}
     if canal == "autre":
         return {"role": "assistant", "content": f"```python\n{code}```"}
-    raise Refus("modele_indisponible")  # json : aucun modèle de code entraîné
+    raise Refus("modele_indisponible")
+
+
+# Bloc que l'agent ajoute à sa demande quand le script précédent a échoué.
+_CORRECTION = re.compile(r"CORRECTION[^\n]*(?:ÉCHOUÉ|ECHOUE|FAILED)[^\n]*\n(.*?)\n(?:Tu DOIS|Tu dois|Corrige|You MUST|Fix)", re.S)
+
+
+def _apres_outil(messages: list[dict], client: str, rendu: str) -> dict:
+    """Observer le résultat ; s'il échoue, une observation en lecture seule puis la conclusion."""
+    i = max((i for i, m in enumerate(messages) if m.get("tool_calls")), default=None)
+    appel = str(messages[i]["tool_calls"][0].get("id", "")) if i is not None else ""
+    if appel.startswith(PREFIXE):  # retour de l'observation : l'échec d'origine la précède
+        echec = next((texte_de(m) for m in reversed(messages[:i]) if m.get("role") == "tool"), "")
+        return {"role": "assistant", "content": conclure(echec, rendu)}
+    noter(messages, client, demande_citee)
+    if not appel.startswith("bo") or issue(rendu) != "echec":
+        return {"role": "assistant", "content": rendu}
+    if observation := observer(rendu, len(messages)):
+        return {"role": "assistant", "content": "", "tool_calls": [observation]}
+    return {"role": "assistant", "content": conclure(rendu)}
 
 
 def noter_non_servie(corps: dict, client: str, motif: str) -> None:

@@ -6,8 +6,10 @@
 """
 from __future__ import annotations
 
+import ast
 import json
 import os
+import shlex
 import sys
 
 from collecte import base, catalogue_geant as cat
@@ -37,6 +39,45 @@ def valider(identifiants: list[str], valide: bool) -> None:
         f.write("".join(json.dumps({"id": i, "valide": valide}) + "\n" for i in identifiants))
 
 
+def action_de(commande: str) -> str | None:
+    """L'action d'une commande faite d'un seul appel, comme Black Ops les écrit."""
+    try:
+        _, option, code = shlex.split(commande)
+        corps = [n for n in ast.parse(code).body if not isinstance(n, (ast.Import, ast.ImportFrom))]
+        appel = corps[0].value
+        if option != "-c" or len(corps) != 1:
+            return None
+        if getattr(appel.func, "id", "") == "print":
+            appel = appel.args[0]
+        cible = ast.unparse(appel.func)
+    except (ValueError, SyntaxError, IndexError, AttributeError):
+        return None
+    if cible.startswith("pathlib.Path("):
+        cible = "pathlib.Path." + appel.func.attr
+    return f"py:{cible}"
+
+
+def apprendre(identifiants: list[str], valide: bool) -> int:
+    """Le jugement devient un exemple étiqueté (oui) ou revient dans la file à étiqueter (non)."""
+    from . import apprendre_demandes as file
+    from . import modele_demande
+    from moteur.systeme import etapes, servibles
+
+    appris = 0
+    for r in (r for r in lignes() if r["id"] in identifiants and len(etapes(r["demande"])) == 1):
+        if not valide:
+            file._ajouter("non_servies.jsonl", {"client": r["client"], "canal": "agent",
+                                                "motif": "demande_non_reconnue", "demande": r["demande"]})
+            continue
+        action, phrase = action_de(r["commande"]), file.gabarit(r["demande"])
+        connus = modele_demande.exemples()
+        if action in servibles() and phrase not in {e["phrase"] for e in connus}:
+            jeu = "test" if sum(e["action"] == action for e in connus) % 3 == 2 else "train"
+            file._ajouter("exemples_demandes.jsonl", {"phrase": phrase, "action": action, "jeu": jeu})
+            appris += 1
+    return appris
+
+
 if __name__ == "__main__":
     if not sys.argv[1:]:
         for r in en_attente():
@@ -45,5 +86,6 @@ if __name__ == "__main__":
                   f"\n  résultat {r['resultat'][:200]!r}")
     elif sys.argv[1] in ("oui", "non") and sys.argv[2:]:
         valider(sys.argv[2:], sys.argv[1] == "oui")
+        print(f"{apprendre(sys.argv[2:], sys.argv[1] == 'oui')} exemple(s) ajouté(s)")
     else:
         sys.exit(__doc__)

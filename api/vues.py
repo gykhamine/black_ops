@@ -11,6 +11,7 @@ import os
 
 from api.canaux import noter_non_servie, repondre
 from moteur.chaine import Refus
+from moteur.cibles_agent import CANAUX, signaler
 from django.http import JsonResponse
 from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_http_methods
@@ -94,6 +95,24 @@ def chat_completions(request):
         "choices": [{"index": 0, "message": message, "finish_reason": "tool_calls" if message.get("tool_calls") else "stop"}],
         "usage": {"prompt_tokens": 0, "completion_tokens": 0, "total_tokens": 0},
     })
+
+
+@csrf_exempt
+@require_http_methods(["POST"])
+def retour(request):
+    """Issue d'un script exécuté par le client : {demande, entree, issue: reussi|echec, erreur}."""
+    try:
+        corps = json.loads(request.body or b"{}")
+        demande, entree, resultat = corps["demande"], corps["entree"], corps["issue"]
+        valide = isinstance(demande, str) and entree in CANAUX and resultat in ("reussi", "echec")
+    except (ValueError, KeyError, TypeError):
+        valide = False
+    client = _authentifier(request) or _client_local(request, {})
+    if client is None:
+        return _json({"erreur": "jeton_invalide"}, 401)
+    if not valide:
+        return _json({"erreur": "retour_invalide"}, 400)
+    return _json({"note": signaler(client, demande, entree, resultat, str(corps.get("erreur", "")))})
 
 
 @require_http_methods(["GET"])

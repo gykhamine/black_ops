@@ -1,0 +1,23 @@
+{
+  "actions": [
+    "copie 'a' vers 'b'",
+    "déplace le fichier 'a' dans 'b'",
+    "crée le dossier 'a'",
+    "supprime le dossier 'a'",
+    "liste le dossier 'a'",
+    "renomme 'a' en 'b'",
+    "compresse le dossier 'a' dans 'b.zip'",
+    "décompresse 'a.zip' dans 'b'"
+  ],
+  "creer_pdf": [
+    "creer_pdf(titre='a', images=['b'], sortie='c')",
+    "{\"titre\": \"a\", \"images\": [\"b\"], \"sortie\": \"c\"}"
+  ],
+  "lecture": [
+    "quels ports sont ouverts",
+    "montre les services en échec",
+    "affiche l'espace disque",
+    "quelle est l'adresse réseau de la machine",
+    "lis le journal du service"
+  ]
+}

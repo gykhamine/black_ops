@@ -2190,5 +2190,17 @@ Demande -> plan -> code. Chaque étape est une action servie de `collecte/scenar
 
 ### Service de l'agent et actions issues de l'introspection
 
-- Canal script (`formule`, `dessiner`, `executer`, `etendre`, `entrainer`) : `moteur/cibles_agent.py` rend le code vérifié de `socle/agentgy/cibles` quand la demande désigne exactement une cible.
+- Scripts de l'agent (formule, graphique, statistique, modèle à entraîner, ontologie, document, script, tâche) : `moteur/cibles_agent.py` rend le code du catalogue. Nom exact : la cible. Formulation libre : la plus proche, annoncée en première ligne du code (« à vérifier »).
+- JSON de l'agent (`moteur/json_agent.py`) : intention et filtre de table. Au moindre doute, `{"action": null}` ou `{"table": null}`, et l'agent suit son traitement habituel.
+
+### Boucle de raisonnement et d'apprentissage
+
+    proposer (classer, vérifier) -> agir (le client exécute) -> observer -> réfléchir -> réviser -> mémoriser -> apprendre
+
+- Agent : sa demande de correction vaut « échec ». La cible fautive est écartée (et celles qui importent un module absent) ; 3 échecs de suite arrêtent la boucle (`boucle_epuisee`).
+- Serena : un résultat en échec déclenche une observation en lecture seule (dossier, module), puis la cause et le conseil. Rien n'est réexécuté.
+- Mémoire : `donnees/memoire.jsonl` (`moteur/memoire.py`).
+- Succès : `POST /v1/retour {"demande", "entree", "issue": "reussi"|"echec", "erreur"}`, à appeler par l'agent après exécution.
+- Jugement : `python3 -m entrainement.boucle` (scripts de l'agent, effet immédiat) ; `python3 -m entrainement.usage` (commandes de Serena : « oui » devient un exemple d'entraînement).
+
 - `python3 -m moteur.actions_introspection` liste les fonctions candidates ; recopiez celles que vous acceptez dans `catalogue/actions_admises.txt`.

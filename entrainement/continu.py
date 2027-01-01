@@ -112,7 +112,9 @@ def apprendre_du_catalogue() -> None:
 
 def apprendre_phrases(activer: bool = False) -> None:
     from . import apprendre_demandes, modele_demande
+    from . import boucle
     print(f"{len(apprendre_demandes.a_etiqueter())} demande(s) refusée(s) à étiqueter")
+    print(f"{len(boucle.a_juger())} réponse(s) approchée(s) à juger (entrainement.boucle)")
     if modele_demande.exemples():
         print(modele_demande.construire(activer))
 

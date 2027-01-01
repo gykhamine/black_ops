@@ -38,11 +38,10 @@ class Canaux(unittest.TestCase):
         self.assertEqual(t.call_args[0][0], "où est ls ?")
         self.assertTrue(m["content"].startswith("```bash\npython3 -c "))
 
-    def test_scripts_de_l_agent_refuses(self):
+    def test_scripts_de_l_agent_rendus(self):
         for entree in canaux.ENTREES:
-            with self.assertRaises(Refus) as r:
-                canaux.repondre(corps(f"définit `{entree}`"), "agentgy")
-            self.assertEqual(str(r.exception), "modele_indisponible")
+            m = canaux.repondre(corps(f"définit `{entree}`"), "agentgy")
+            self.assertTrue(m["content"].startswith("```python\n"))
 
     def test_demande_libre_sans_modele(self):
         with self.assertRaises(Refus):

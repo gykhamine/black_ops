@@ -5,6 +5,7 @@ from . import perception_vues, vues
 urlpatterns = [
     # Façade publique
     path("v1/chat/completions", vues.chat_completions, name="chat_completions"),
+    path("v1/retour", vues.retour, name="retour"),
     path("v1/models", vues.lister_modeles, name="lister_modeles"),
     path("v1/health", vues.sante, name="sante"),
     path("v1/competences", vues.lister_competences, name="lister_competences"),
