@@ -9,3 +9,4 @@ pypdf
 pandas
 scikit-learn
 # facultatifs : jax flax optax (réseaux), openpyxl (export Excel)
+# son et image : pydub audioop-lts pyaudio opencv-python pytesseract requests (paquets dnf : ffmpeg portaudio tesseract)
