@@ -14,6 +14,7 @@ import numpy as np
 from collecte import base, scenarios
 from securite.audit_code import auditer_blanc
 
+from . import langage
 from .prevision import echec_prevu
 from .verif_catalogue import absents
 from .verificateur import verifier_syntaxe
@@ -50,13 +51,15 @@ def vecteur(demande: str, taille: int = 512) -> np.ndarray:
 
 
 def choisir_action(demande: str) -> tuple[str, float]:
-    chemin = base.dossier_donnees() / "modeles" / "demande_actif.gy"
+    chemin, representer = base.dossier_donnees() / "modeles" / "langage_actif.gy", langage.vecteur
+    if not chemin.exists():  # repli : le modèle français
+        chemin, representer = chemin.with_name("demande_actif.gy"), vecteur
     if not chemin.exists():
         raise Refus("modele_indisponible")
     from entrainement.modeles_systeme import bibliotheque
     clf, _, _ = bibliotheque()._gy_to_sklearn(str(chemin))
     classes = json.loads(chemin.with_name(chemin.name + ".classes.json").read_text(encoding="utf-8"))
-    p = clf.predict_proba(vecteur(demande)[None, :])[0]
+    p = clf.predict_proba(representer(extraire(demande)[0])[None, :])[0]
     i = int(np.argmax(p))
     return classes[int(clf.classes_[i])], float(p[i])
 

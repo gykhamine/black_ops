@@ -29,6 +29,8 @@ def lire_arguments(demande: str) -> dict:
             args = json.loads(demande)
         except json.JSONDecodeError:
             appel = ast.parse(demande, mode="eval").body
+            if isinstance(appel, ast.Name):  # un mot seul (ex. en chinois) : langue naturelle
+                raise Refus("modele_indisponible")
             if not (isinstance(appel, ast.Call) and getattr(appel.func, "id", "") == "creer_pdf"):
                 raise Refus("demande_non_reconnue")
             if len(appel.args) > len(PARAMS):

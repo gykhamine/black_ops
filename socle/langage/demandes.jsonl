@@ -1,0 +1,75 @@
+{"action":"py:shutil.copy","langue":"fr","jeu":"train","texte":"copie 'a.txt' vers 'b'"}
+{"action":"py:shutil.copy","langue":"fr","jeu":"train","texte":"fais une copie de 'a.txt' sous 'b'"}
+{"action":"py:shutil.copy","langue":"fr","jeu":"test","texte":"peux-tu dupliquer 'a.txt' en 'b'"}
+{"action":"py:shutil.copy","langue":"en","jeu":"train","texte":"copy 'a.txt' to 'b'"}
+{"action":"py:shutil.copy","langue":"en","jeu":"train","texte":"make a copy of 'a.txt' as 'b'"}
+{"action":"py:shutil.copy","langue":"en","jeu":"test","texte":"can you duplicate 'a.txt' into 'b'"}
+{"action":"py:shutil.copy","langue":"es","jeu":"train","texte":"copia 'a.txt' a 'b'"}
+{"action":"py:shutil.copy","langue":"es","jeu":"train","texte":"haz una copia de 'a.txt' como 'b'"}
+{"action":"py:shutil.copy","langue":"es","jeu":"test","texte":"puedes duplicar 'a.txt' en 'b'"}
+{"action":"py:shutil.copy","langue":"ar","jeu":"train","texte":"انسخ 'a.txt' إلى 'b'"}
+{"action":"py:shutil.copy","langue":"ar","jeu":"train","texte":"اصنع نسخة من 'a.txt' باسم 'b'"}
+{"action":"py:shutil.copy","langue":"ar","jeu":"test","texte":"هل يمكنك نسخ 'a.txt' في 'b'"}
+{"action":"py:shutil.copy","langue":"zh","jeu":"train","texte":"把 'a.txt' 复制到 'b'"}
+{"action":"py:shutil.copy","langue":"zh","jeu":"train","texte":"将 'a.txt' 拷贝为 'b'"}
+{"action":"py:shutil.copy","langue":"zh","jeu":"test","texte":"请给 'a.txt' 做一个副本 'b'"}
+{"action":"py:os.remove","langue":"fr","jeu":"train","texte":"supprime le fichier 'a.txt'"}
+{"action":"py:os.remove","langue":"fr","jeu":"train","texte":"efface 'a.txt'"}
+{"action":"py:os.remove","langue":"fr","jeu":"test","texte":"peux-tu enlever le fichier 'a.txt'"}
+{"action":"py:os.remove","langue":"en","jeu":"train","texte":"delete the file 'a.txt'"}
+{"action":"py:os.remove","langue":"en","jeu":"train","texte":"remove 'a.txt'"}
+{"action":"py:os.remove","langue":"en","jeu":"test","texte":"can you erase the file 'a.txt'"}
+{"action":"py:os.remove","langue":"es","jeu":"train","texte":"elimina el archivo 'a.txt'"}
+{"action":"py:os.remove","langue":"es","jeu":"train","texte":"borra 'a.txt'"}
+{"action":"py:os.remove","langue":"es","jeu":"test","texte":"puedes suprimir el fichero 'a.txt'"}
+{"action":"py:os.remove","langue":"ar","jeu":"train","texte":"احذف الملف 'a.txt'"}
+{"action":"py:os.remove","langue":"ar","jeu":"train","texte":"امسح 'a.txt'"}
+{"action":"py:os.remove","langue":"ar","jeu":"test","texte":"هل يمكنك حذف 'a.txt'"}
+{"action":"py:os.remove","langue":"zh","jeu":"train","texte":"删除文件 'a.txt'"}
+{"action":"py:os.remove","langue":"zh","jeu":"train","texte":"把 'a.txt' 删掉"}
+{"action":"py:os.remove","langue":"zh","jeu":"test","texte":"请移除 'a.txt'"}
+{"action":"py:os.mkdir","langue":"fr","jeu":"train","texte":"crée le dossier 'n'"}
+{"action":"py:os.mkdir","langue":"fr","jeu":"train","texte":"fais un nouveau répertoire 'n'"}
+{"action":"py:os.mkdir","langue":"fr","jeu":"test","texte":"il me faut un dossier 'n'"}
+{"action":"py:os.mkdir","langue":"en","jeu":"train","texte":"create the folder 'n'"}
+{"action":"py:os.mkdir","langue":"en","jeu":"train","texte":"make a new directory 'n'"}
+{"action":"py:os.mkdir","langue":"en","jeu":"test","texte":"I need a folder called 'n'"}
+{"action":"py:os.mkdir","langue":"es","jeu":"train","texte":"crea la carpeta 'n'"}
+{"action":"py:os.mkdir","langue":"es","jeu":"train","texte":"haz un nuevo directorio 'n'"}
+{"action":"py:os.mkdir","langue":"es","jeu":"test","texte":"necesito una carpeta llamada 'n'"}
+{"action":"py:os.mkdir","langue":"ar","jeu":"train","texte":"أنشئ المجلد 'n'"}
+{"action":"py:os.mkdir","langue":"ar","jeu":"train","texte":"اصنع مجلدا جديدا 'n'"}
+{"action":"py:os.mkdir","langue":"ar","jeu":"test","texte":"أحتاج إلى مجلد اسمه 'n'"}
+{"action":"py:os.mkdir","langue":"zh","jeu":"train","texte":"创建文件夹 'n'"}
+{"action":"py:os.mkdir","langue":"zh","jeu":"train","texte":"新建一个目录 'n'"}
+{"action":"py:os.mkdir","langue":"zh","jeu":"test","texte":"我需要一个叫 'n' 的文件夹"}
+{"action":"py:os.listdir","langue":"fr","jeu":"train","texte":"liste le dossier 'd'"}
+{"action":"py:os.listdir","langue":"fr","jeu":"train","texte":"affiche le contenu de 'd'"}
+{"action":"py:os.listdir","langue":"fr","jeu":"test","texte":"que contient le répertoire 'd'"}
+{"action":"py:os.listdir","langue":"en","jeu":"train","texte":"list the folder 'd'"}
+{"action":"py:os.listdir","langue":"en","jeu":"train","texte":"show the contents of 'd'"}
+{"action":"py:os.listdir","langue":"en","jeu":"test","texte":"what is inside the directory 'd'"}
+{"action":"py:os.listdir","langue":"es","jeu":"train","texte":"lista la carpeta 'd'"}
+{"action":"py:os.listdir","langue":"es","jeu":"train","texte":"muestra el contenido de 'd'"}
+{"action":"py:os.listdir","langue":"es","jeu":"test","texte":"qué hay en el directorio 'd'"}
+{"action":"py:os.listdir","langue":"ar","jeu":"train","texte":"اعرض محتويات 'd'"}
+{"action":"py:os.listdir","langue":"ar","jeu":"train","texte":"اسرد المجلد 'd'"}
+{"action":"py:os.listdir","langue":"ar","jeu":"test","texte":"ماذا يوجد داخل 'd'"}
+{"action":"py:os.listdir","langue":"zh","jeu":"train","texte":"列出文件夹 'd'"}
+{"action":"py:os.listdir","langue":"zh","jeu":"train","texte":"显示 'd' 的内容"}
+{"action":"py:os.listdir","langue":"zh","jeu":"test","texte":"'d' 里面有什么"}
+{"action":"hors_liste","langue":"fr","jeu":"train","texte":"raconte-moi une histoire"}
+{"action":"hors_liste","langue":"fr","jeu":"train","texte":"quelle heure est-il"}
+{"action":"hors_liste","langue":"fr","jeu":"test","texte":"bonjour, comment vas-tu"}
+{"action":"hors_liste","langue":"en","jeu":"train","texte":"tell me a story"}
+{"action":"hors_liste","langue":"en","jeu":"train","texte":"what time is it"}
+{"action":"hors_liste","langue":"en","jeu":"test","texte":"hello, how are you"}
+{"action":"hors_liste","langue":"es","jeu":"train","texte":"cuéntame una historia"}
+{"action":"hors_liste","langue":"es","jeu":"train","texte":"qué hora es"}
+{"action":"hors_liste","langue":"es","jeu":"test","texte":"hola, cómo estás"}
+{"action":"hors_liste","langue":"ar","jeu":"train","texte":"احك لي قصة"}
+{"action":"hors_liste","langue":"ar","jeu":"train","texte":"كم الساعة"}
+{"action":"hors_liste","langue":"ar","jeu":"test","texte":"مرحبا كيف حالك"}
+{"action":"hors_liste","langue":"zh","jeu":"train","texte":"给我讲个故事"}
+{"action":"hors_liste","langue":"zh","jeu":"train","texte":"现在几点了"}
+{"action":"hors_liste","langue":"zh","jeu":"test","texte":"你好，你怎么样"}
