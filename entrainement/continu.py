@@ -10,7 +10,7 @@ from __future__ import annotations
 import sys
 import time
 
-from collecte import bac_a_sable, base, configuration, noyau, reseau, scenarios, services, statique, var
+from collecte import bac_a_sable, base, catalogue_geant, configuration, noyau, reseau, scenarios, services, statique, var
 
 from . import journaux, juger, modeles_systeme, reparer, zones
 
@@ -116,6 +116,7 @@ def demarrer_continu(intervalle: int = 3600, activer: bool = False, exercices: b
         apprendre_var(activer)
         apprendre_noyau()
         apprendre_gnome()
+        catalogue_geant.construire()  # avant les modèles ; ne refait que ce qui a changé
         apprendre_phrases(activer)
         r = un_cycle(activer=activer)
         print(juger.texte(r) if r else "rien de nouveau")
