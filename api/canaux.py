@@ -15,6 +15,8 @@ from pathlib import Path
 from moteur.admin_lecture import commande_lecture
 from moteur.chaine import Refus, traiter
 from moteur.outils import appel_bash
+from moteur.resultats import noter
+from moteur.verif_catalogue import commande_absente
 
 RACINE = Path(__file__).resolve().parent.parent
 
@@ -121,6 +123,7 @@ def repondre(corps: dict, client: str) -> dict:
 
     if canal == "outil_rendu":
         # Serena boucle tant qu'il y a des appels d'outil : le résultat rendu CLÔT le tour.
+        noter(messages, client, demande_citee)
         return {"role": "assistant", "content": dernier}
     if canal == "modules":
         return {"role": "assistant", "content": chercher("module", demande_citee(dernier))}
@@ -128,6 +131,8 @@ def repondre(corps: dict, client: str) -> dict:
         return {"role": "assistant", "content": chercher("commande", demande_citee(dernier))}
 
     commande = commande_lecture(demande_citee(dernier)) if canal in ("terminal", "agent", "autre") else None
+    if commande and commande_absente(commande):
+        raise Refus("absent_du_catalogue")
     if commande and canal != "agent":
         return {"role": "assistant", "content": f"```bash\n{commande}\n```"}
     if commande:

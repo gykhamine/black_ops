@@ -174,3 +174,11 @@ Demandes d'administration courantes : règles en lecture seule, `moteur/admin_le
 - **Actions et étapes :** toutes les actions de la liste blanche sauf 5 ; « puis », « ensuite », « ; » (5 étapes au plus).
 - **Limites :** `~` n'est pas développé dans le code rendu. Les étapes ne se transmettent pas de résultat.
 - **Modèle de demande :** toujours à 68 %, donc non activé.
+
+## Résultats d'usage (1er janvier 2027)
+
+- `donnees/resultats.jsonl` : une ligne par appel, reliée par `tool_call_id` ; issue `reussi`, `echec` ou `inconnu`.
+- Rien n'entre dans le dataset sans `python3 -m entrainement.usage oui ID`.
+- Les lignes notées avant ce changement n'ont pas d'identifiant : elles sont ignorées, et leurs secrets
+  n'ont peut-être pas été masqués.
+- Limite du masquage : un secret sans nom ni forme reconnaissable (`-p valeur`, « mot de passe X ») passe.

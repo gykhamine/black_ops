@@ -100,6 +100,16 @@ def apprendre_gnome() -> None:
         db.close()
 
 
+def apprendre_du_catalogue() -> None:
+    """Catalogue -> essais dans le bac -> datasets."""
+    from . import datasets_catalogue, essais_catalogue
+    try:
+        print(f"essais du catalogue : {essais_catalogue.essayer_tout()}")
+    except bac_a_sable.BacIndisponible as e:
+        print(f"essais du catalogue non lancés : {e}")
+    print(f"datasets : {datasets_catalogue.construire()}")
+
+
 def apprendre_phrases(activer: bool = False) -> None:
     from . import apprendre_demandes, modele_demande
     print(f"{len(apprendre_demandes.a_etiqueter())} demande(s) refusée(s) à étiqueter")
@@ -117,6 +127,7 @@ def demarrer_continu(intervalle: int = 3600, activer: bool = False, exercices: b
         apprendre_noyau()
         apprendre_gnome()
         catalogue_geant.construire()  # avant les modèles ; ne refait que ce qui a changé
+        apprendre_du_catalogue()
         apprendre_phrases(activer)
         r = un_cycle(activer=activer)
         print(juger.texte(r) if r else "rien de nouveau")

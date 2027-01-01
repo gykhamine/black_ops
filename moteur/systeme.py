@@ -15,6 +15,7 @@ from collecte import base, scenarios
 from securite.audit_code import auditer_blanc
 
 from .prevision import echec_prevu
+from .verif_catalogue import absents
 from .verificateur import verifier_syntaxe
 
 SEUIL = 0.7  # probabilité minimale pour répondre
@@ -134,6 +135,8 @@ def ecrire_code(action_id: str, valeurs: list[str]) -> str:
     code = f"import {module}\n{appel}\n"
     if verifier_syntaxe(code) or auditer_blanc(code, {module}):
         raise Refus("code_rejete")
+    if absents(code):
+        raise Refus("absent_du_catalogue")
     return code
 
 
