@@ -41,6 +41,10 @@ def texte(v):
         return "<illisible>"
 
 
+def nom_type(v):
+    return str(getattr(v, "__qualname__", v))
+
+
 def parametres(objet):
     try:
         sig = inspect.signature(objet)
@@ -108,7 +112,7 @@ def sonder(module):
     def fiche(nom, objet, genre):
         signature, params, retour = parametres(objet)
         f = {"id": f"py:{module}.{nom}", "nom": nom, "genre": genre, "prive": nom.split(".")[-1].startswith("_"),
-             "origine": getattr(objet, "__module__", None), "signature": signature, "params": params,
+             "origine": str(getattr(objet, "__module__", None)), "signature": signature, "params": params,
              "retour": retour, "leve": levees.get(nom, []), "description": ""}
         if signature is not None:
             r["variantes"].append({"id": f["id"], "formes": formes(f"{module}.{nom}", params)})
@@ -131,7 +135,7 @@ def sonder(module):
             continue
         if inspect.isclass(objet):
             c = fiche(nom, objet, "classe")
-            c.update(bases=[b.__qualname__ for b in objet.__bases__], methodes=[], proprietes=[],
+            c.update(bases=[nom_type(b) for b in objet.__bases__], methodes=[], proprietes=[],
                      attributs=[], attributs_instance=instances.get(nom, []))
             for membre in dir(objet):
                 if membre.startswith("__"):
@@ -191,7 +195,11 @@ def main():
                 r = aide(demande["nom"])
         except BaseException as e:
             r = {"echec": f"{type(e).__name__}: {e}"[:500]}
-    vrai.write("\n" + MARQUE + json.dumps(r) + "\n")
+    try:
+        sortie = json.dumps(r, default=str)
+    except BaseException as e:
+        sortie = json.dumps({"echec": f"{type(e).__name__}: {e}"[:500]})
+    vrai.write("\n" + MARQUE + sortie + "\n")
     vrai.flush()
     os._exit(0)
 

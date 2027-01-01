@@ -1,8 +1,9 @@
-"""Catalogue géant : tout ce qui est réellement présent (modules, commandes, journaux).
+"""Catalogue géant : tout ce qui est réellement présent (modules, commandes, système, journaux).
 
     python3 -m collecte.catalogue_geant                  # tout ; reprend où il s'était arrêté
     python3 -m collecte.catalogue_geant modules shutil   # certains modules et leurs sous-modules
     python3 -m collecte.catalogue_geant commandes [nom …]
+    python3 -m collecte.catalogue_geant systeme          # GNOME, D-Bus, services, réseau, configurations, noyau
     python3 -m collecte.catalogue_geant journaux
     ajouter --tout pour reconstruire même ce qui n'a pas changé
 
@@ -13,6 +14,7 @@ from __future__ import annotations
 
 import gzip
 import hashlib
+import importlib
 import json
 import os
 import re
@@ -285,12 +287,59 @@ def journaux(relever: bool = True) -> dict:
         db.close()
 
 
+# --- système : GNOME, D-Bus, services, réseau, configurations, noyau, /var ----
+
+_VOLATILES = {"id", "releve_id", "releve_le", "nombre", "age_jours", "duree_ms"}
+_AILLEURS = {"evenement_var", "essai"}  # déjà versées par journaux()
+
+
+def relever_systeme(db) -> None:
+    """Tous les relevés existants ; celui qui échoue est signalé et n'arrête pas les autres."""
+    for nom in ("contexte", "services", "reseau", "configuration", "noyau", "gnome"):
+        try:
+            importlib.import_module(f"{__package__}.{nom}").relever(db)
+            db.commit()
+        except Exception as e:  # pas de systemd, pas de session graphique…
+            db.rollback()
+            print(f"  {nom} non relevé : {type(e).__name__}: {e}")
+
+
+def systeme(relever: bool = True) -> dict:
+    """Un fichier par table d'observation, dernier relevé seulement."""
+    db = base.ouvrir()
+    try:
+        if relever:
+            relever_systeme(db)
+        compte = {}
+        for table in base.TABLES:
+            if table in _AILLEURS:
+                continue
+            colonnes = [c[1] for c in db.execute(f"PRAGMA table_info({table})")]
+            filtre = f" WHERE releve_id=(SELECT max(releve_id) FROM {table})" if "releve_id" in colonnes else ""
+            lignes = {}
+            for valeurs in db.execute(f"SELECT * FROM {table}{filtre}"):
+                x = dict(zip(colonnes, valeurs))
+                stable = json.dumps({k: v for k, v in x.items() if k not in _VOLATILES},
+                                    sort_keys=True, default=str)
+                cle = f"{table}:{hashlib.sha256(stable.encode()).hexdigest()[:16]}"
+                if "id" in x:
+                    x["ref"] = x.pop("id")
+                lignes[cle] = {**x, "id": cle, "description": ""}
+            if lignes:
+                _ecrire_lignes(racine() / "systeme" / f"{table}.jsonl", list(lignes.values()))
+                compte[table] = len(lignes)
+        return compte
+    finally:
+        db.close()
+
+
 def construire(tout: bool = False) -> None:
     for titre, partie in (("modules", modules), ("commandes", commandes)):
         try:
             print(f"catalogue {titre} : {partie(tout=tout)}", flush=True)
         except (bac_a_sable.BacIndisponible, RuntimeError) as e:
             print(f"catalogue {titre} non construit : {e}")
+    print(f"catalogue système : {systeme()}")
     print(f"catalogue journaux : {journaux()}")
 
 
@@ -305,6 +354,8 @@ def main(args: list[str]) -> None:
         print(commandes(args[1:] or None, tout))
     elif args[0] == "journaux":
         print(journaux())
+    elif args[0] == "systeme":
+        print(systeme())
     else:
         sys.exit(__doc__)
     print(racine())
