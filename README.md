@@ -2170,3 +2170,20 @@ Les numéros renvoient aux tableaux d'ordre des sections précédentes. On ne pa
 Code autonome d'Agentgy dans `agentgy-lib/` (commun, entrainement, spark, agent), décrit dans `agentgy-lib/README.md`.
 Datasets : `python3 -m entrainement.datasets_agentgy` → `catalogue/agentgy_capacites.jsonl` et `socle/agentgy/`.
 Cibles (code attendu par l'agent) : `python3 -m entrainement.datasets_cibles` → `socle/agentgy/cibles/`.
+
+## Composition (moteur/composition.py)
+
+Demande -> plan -> code. Chaque étape est une action servie de `collecte/scenarios.py`, vérifiée au catalogue.
+
+1. Découpe : « puis », « ensuite », « ; », et « et » ou « , » devant un verbe d'action.
+2. Références : « -la », « -le », « la copier », « dedans », « le dossier », « ce fichier », « l'archive ». Un seul candidat, sinon refus.
+3. Disque simulé : source absente, mauvais type, destination existante, parent absent, dossier non vide. Le disque réel est lu pour les chemins absolus de Serena.
+4. Refus : négation, condition, répétition, pluriel, valeur manquante. Rien n'est inventé.
+
+`planifier(demande, client)` rend le plan (étape, action, confiance, arguments, code) ; le refus porte `.etape`.
+
+### Conséquences, disciplines, boucle sans fin
+
+- Chaque étape porte `discipline` et `consequences` (créé, écrasé, supprimé) ; `remarques` signale un contenu écrasé ou un travail annulé.
+- `catalogue/domaines.json` : module -> discipline, modifiable. Inconnu : `non_classe`.
+- `python3 -m entrainement.continu` ne s'arrête plus (`--une-fois` pour un tour). Chaque tour compare de nouvelles compositions prédites à leur exécution.

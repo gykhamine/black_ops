@@ -1,0 +1,11 @@
+{
+ "mathematiques": ["math", "cmath", "fractions", "decimal", "sympy", "numpy.linalg"],
+ "statistiques": ["statistics", "scipy.stats", "statsmodels", "statistiques", "statistiques_groupes", "statistiques_groupes_detail", "statistiques_lois", "series_temporelles", "series_extras"],
+ "physique": ["scipy.constants", "astropy", "pint"],
+ "chimie": ["rdkit", "ase"],
+ "biologie": ["Bio", "skbio", "pysam", "scanpy"],
+ "geographie": ["geo_adresses", "geo_import", "geo_outils", "geo_partage", "geo_routage", "geospatial"],
+ "finance": ["montant", "frais_taxes", "wallet"],
+ "apprentissage_automatique": ["sklearn", "reseau_neuronal", "sklearn_models", "sklearn_nonsup", "transformer", "slm", "cnn", "gan"],
+ "systeme": ["shutil", "os", "pathlib", "zipfile", "tarfile", "tempfile"]
+}

@@ -20,7 +20,8 @@ from .verif_catalogue import absents
 from .verificateur import verifier_syntaxe
 
 SEUIL = 0.7  # probabilité minimale pour répondre
-_VALEUR = re.compile(r"'([^']+)'|\"([^\"]+)\"|«\s*([^»]+?)\s*»|((?:~|\.{0,2}/)[^\s,;]+|[\w-]+(?:\.[\w-]+)*\.\w+)")
+# Une apostrophe d'élision (« l'archive », « n'efface ») n'ouvre pas une valeur.
+_VALEUR = re.compile(r"(?<!\w)'(.+?)'(?!\w)|\"([^\"]+)\"|«\s*([^»]+?)\s*»|((?:~|\.{0,2}/)[^\s,;]+|[\w-]+(?:\.[\w-]+)*\.\w+)")
 
 
 class Refus(Exception):
@@ -143,29 +144,7 @@ def ecrire_code(action_id: str, valeurs: list[str]) -> str:
     return code
 
 
-def _etape(demande: str, client: str, premiere: bool) -> str:
-    action_id, probabilite = choisir_action(demande)
-    if action_id == "hors_liste" or probabilite < SEUIL:
-        raise Refus("demande_non_reconnue")
-    # agentgy exécute la réponse : pas de suppression ni de déplacement sur une phrase.
-    if client != "serena" and "supprime" in scenarios.effets(action_id):
-        raise Refus("action_interdite")
-    fichier = Path(__file__).resolve().parents[1] / "cles" / "exclusions.json"
-    if action_id in json.loads(fichier.read_text(encoding="utf-8")).get(client, []):
-        raise Refus("action_interdite")
-    valeurs = ordonner(demande, extraire(demande)[1])
-    code = ecrire_code(action_id, valeurs)
-    # Seule la première étape voit l'état réel du disque ; l'agent, lui, a son propre bac.
-    if premiere and client == "serena":
-        echec = echec_prevu(action_id, parametres(action_id, valeurs))
-        if echec:
-            raise Refus(f"echec_prevu_{echec}")
-    return code
-
-
 def traiter_naturel(demande: str, client: str = "serena") -> str:
-    """Une ou plusieurs étapes. Une seule étape refusée et rien n'est rendu."""
-    morceaux = etapes(demande)
-    if not 0 < len(morceaux) <= ETAPES_MAX:
-        raise Refus("demande_non_reconnue")
-    return "".join(_etape(m, client, i == 0) for i, m in enumerate(morceaux))
+    """Une ou plusieurs étapes (moteur/composition.py). Une seule refusée et rien n'est rendu."""
+    from .composition import planifier
+    return "".join(etape["code"] for etape in planifier(demande, client))

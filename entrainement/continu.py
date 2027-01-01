@@ -1,6 +1,6 @@
 """Apprentissage progressif (cahier 27 et 30 ; README_PLAN.md, étape 7).
 
-    python3 -m entrainement.continu [--activer] [--boucle SECONDES] [--sans-exercices]
+    python3 -m entrainement.continu [--activer] [--boucle SECONDES] [--une-fois] [--sans-exercices]
 
 Nouvelle empreinte -> nouveaux essais -> réentraînement -> jugement.
 Une version active n'est remplacée qu'avec --activer (confirmation).
@@ -117,27 +117,41 @@ def apprendre_phrases(activer: bool = False) -> None:
         print(modele_demande.construire(activer))
 
 
+def tester_compositions() -> None:
+    from moteur import domaines
+    from . import essais_compositions
+    print(f"disciplines : {domaines.classer_catalogue()}")
+    print(f"compositions testées : {essais_compositions.un_tour()}")
+
+
+def _sans_arret(etape, *args):
+    """Une étape en échec est dite, jamais fatale : la boucle continue."""
+    try:
+        return etape(*args)
+    except Exception as e:
+        print(f"{etape.__name__} : échec ({type(e).__name__}: {e})")
+
+
 def demarrer_continu(intervalle: int = 3600, activer: bool = False, exercices: bool = True) -> None:
     """Un cycle à la fois ; interruptible entre deux cycles."""
     while True:
-        observer_services()
-        observer_reseau()
-        observer_configuration()
-        apprendre_var(activer)
-        apprendre_noyau()
-        apprendre_gnome()
-        catalogue_geant.construire()  # avant les modèles ; ne refait que ce qui a changé
-        apprendre_du_catalogue()
-        apprendre_phrases(activer)
-        r = un_cycle(activer=activer)
-        print(juger.texte(r) if r else "rien de nouveau")
+        for etape, args in ((observer_services, ()), (observer_reseau, ()), (observer_configuration, ()),
+                            (apprendre_var, (activer,)), (apprendre_noyau, ()), (apprendre_gnome, ()),
+                            (catalogue_geant.construire, ()),  # avant les modèles ; ne refait que ce qui a changé
+                            (apprendre_du_catalogue, ()), (apprendre_phrases, (activer,))):
+            _sans_arret(etape, *args)
+        r = _sans_arret(un_cycle, None, activer)
+        print(juger.texte(r) if r else "rien de nouveau à apprendre : tests")
+        _sans_arret(tester_compositions)  # toujours du nouveau à vérifier
         if exercices:
-            print("\n".join(reparer.un_tour(activer)) or "réparation : rien de nouveau")
+            print("\n".join(_sans_arret(reparer.un_tour, activer) or []) or "réparation : rien de nouveau")
         if not intervalle:
             return
         time.sleep(intervalle)
 
 
 if __name__ == "__main__":
-    pause = int(sys.argv[sys.argv.index("--boucle") + 1]) if "--boucle" in sys.argv else 0
+    # Sans fin par défaut ; --une-fois pour un seul tour.
+    pause = int(sys.argv[sys.argv.index("--boucle") + 1]) if "--boucle" in sys.argv else 60
+    pause = 0 if "--une-fois" in sys.argv else max(pause, 1)
     demarrer_continu(pause, "--activer" in sys.argv, "--sans-exercices" not in sys.argv)
