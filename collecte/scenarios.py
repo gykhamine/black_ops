@@ -186,6 +186,8 @@ def pour_module(module: str) -> list[dict]:
         raise ValueError(f"module hors liste blanche : {module} (connus : {', '.join(ACTIONS)}, commandes)")
     essais = []
     for nom, spec in ACTIONS[module].items():
+        if spec.get("appris"):
+            continue
         for scenario in SCENARIOS:
             for variante, base in NOMS.items():
                 e = _essai(module, nom, spec, scenario, base)

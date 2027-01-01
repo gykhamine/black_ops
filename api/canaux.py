@@ -14,6 +14,7 @@ from pathlib import Path
 
 from moteur.admin_lecture import commande_lecture
 from moteur.chaine import Refus, traiter
+from moteur.cibles_agent import trouver
 from moteur.outils import appel_bash
 from moteur.resultats import noter
 from moteur.verif_catalogue import commande_absente
@@ -130,6 +131,10 @@ def repondre(corps: dict, client: str) -> dict:
     if canal == "commandes":
         return {"role": "assistant", "content": chercher("commande", demande_citee(dernier))}
 
+    if canal == "script_agent":
+        entree = next(e for e in ENTREES if e in dernier)
+        return {"role": "assistant", "content": f"```python\n{trouver(demande_citee(dernier), entree)}```"}
+
     commande = commande_lecture(demande_citee(dernier)) if canal in ("terminal", "agent", "autre") else None
     if commande and commande_absente(commande):
         raise Refus("absent_du_catalogue")
@@ -152,7 +157,7 @@ def repondre(corps: dict, client: str) -> dict:
         return {"role": "assistant", "content": f"```bash\n{commande}\n```"}
     if canal == "autre":
         return {"role": "assistant", "content": f"```python\n{code}```"}
-    raise Refus("modele_indisponible")  # script_agent, json : aucun modèle de code entraîné
+    raise Refus("modele_indisponible")  # json : aucun modèle de code entraîné
 
 
 def noter_non_servie(corps: dict, client: str, motif: str) -> None:

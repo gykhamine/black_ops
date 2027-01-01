@@ -2187,3 +2187,8 @@ Demande -> plan -> code. Chaque étape est une action servie de `collecte/scenar
 - Chaque étape porte `discipline` et `consequences` (créé, écrasé, supprimé) ; `remarques` signale un contenu écrasé ou un travail annulé.
 - `catalogue/domaines.json` : module -> discipline, modifiable. Inconnu : `non_classe`.
 - `python3 -m entrainement.continu` ne s'arrête plus (`--une-fois` pour un tour). Chaque tour compare de nouvelles compositions prédites à leur exécution.
+
+### Service de l'agent et actions issues de l'introspection
+
+- Canal script (`formule`, `dessiner`, `executer`, `etendre`, `entrainer`) : `moteur/cibles_agent.py` rend le code vérifié de `socle/agentgy/cibles` quand la demande désigne exactement une cible.
+- `python3 -m moteur.actions_introspection` liste les fonctions candidates ; recopiez celles que vous acceptez dans `catalogue/actions_admises.txt`.

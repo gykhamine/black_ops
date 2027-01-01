@@ -77,6 +77,8 @@ ETAPES_MAX = 5
 
 
 def servibles() -> set[str]:
+    from .actions_introspection import charger
+    charger()
     return {f"py:{m}.{n}" for m, actions in scenarios.ACTIONS.items() for n in actions} - NON_SERVIES
 
 
@@ -134,7 +136,7 @@ def ecrire_code(action_id: str, valeurs: list[str]) -> str:
     if nom.startswith("Path."):
         cible = f"pathlib.Path({reste.pop(0)!r}).{nom[5:]}"
     appel = f"{cible}({', '.join(map(repr, reste))})"
-    if nom in _LECTURES:  # lecture : montrer le résultat
+    if nom in _LECTURES or scenarios.effets(action_id) == "lit":  # lecture : montrer le résultat
         appel = f"print({appel})"
     code = f"import {module}\n{appel}\n"
     if verifier_syntaxe(code) or auditer_blanc(code, {module}):
